@@ -16,12 +16,33 @@ pub fn draw(frame: &mut Frame, app: &App) {
         ])
         .split(frame.area());
 
-    draw_pane(frame, chunks[0], "jj log", &app.log_text, app.log_scroll, app.focus == Pane::Log);
-    draw_pane(frame, chunks[1], "jj status", &app.status_text, app.status_scroll, app.focus == Pane::Status);
+    draw_pane(
+        frame,
+        chunks[0],
+        "jj log",
+        &app.log_text,
+        app.log_scroll,
+        app.focus == Pane::Log,
+    );
+    draw_pane(
+        frame,
+        chunks[1],
+        "jj status",
+        &app.status_text,
+        app.status_scroll,
+        app.focus == Pane::Status,
+    );
     draw_footer(frame, chunks[2], app);
 }
 
-fn draw_pane(frame: &mut Frame, area: Rect, title: &str, content: &str, scroll: u16, focused: bool) {
+fn draw_pane(
+    frame: &mut Frame,
+    area: Rect,
+    title: &str,
+    content: &str,
+    scroll: u16,
+    focused: bool,
+) {
     let text: Text = content
         .into_text()
         .unwrap_or_else(|_| Text::raw(content.to_string()));

@@ -20,19 +20,22 @@ pub fn watch(
     repo_path: &Path,
     mut on_change: impl FnMut() + Send + 'static,
 ) -> Result<Debouncer<notify_debouncer_mini::notify::RecommendedWatcher>> {
-    let mut debouncer = new_debouncer(DEBOUNCE, move |result: notify_debouncer_mini::DebounceEventResult| {
-        // jj takes out lock files (e.g. working_copy.lock, git_import_export.lock)
-        // on every invocation, including ours. Without filtering those out, our
-        // own `jj log`/`jj status` calls would perpetually re-trigger themselves.
-        if let Ok(events) = result {
-            let is_real_change = events
-                .iter()
-                .any(|e| e.path.extension().is_none_or(|ext| ext != "lock"));
-            if is_real_change {
-                on_change();
+    let mut debouncer = new_debouncer(
+        DEBOUNCE,
+        move |result: notify_debouncer_mini::DebounceEventResult| {
+            // jj takes out lock files (e.g. working_copy.lock, git_import_export.lock)
+            // on every invocation, including ours. Without filtering those out, our
+            // own `jj log`/`jj status` calls would perpetually re-trigger themselves.
+            if let Ok(events) = result {
+                let is_real_change = events
+                    .iter()
+                    .any(|e| e.path.extension().is_none_or(|ext| ext != "lock"));
+                if is_real_change {
+                    on_change();
+                }
             }
-        }
-    })
+        },
+    )
     .context("failed to create filesystem watcher")?;
 
     let watcher = debouncer.watcher();
