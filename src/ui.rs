@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::app::{App, Pane};
 use ansi_to_tui::IntoText;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
@@ -64,7 +66,18 @@ fn draw_pane(
 
 fn draw_footer(frame: &mut Frame, area: Rect, app: &App) {
     let refreshed = match app.last_refresh {
-        Some(instant) => format!("last refresh {:>4}ms ago (#{})", instant.elapsed().as_millis(), app.refresh_count),
+        Some(instant) => {
+            let elapsed = instant.elapsed();
+            if elapsed > Duration::from_secs(2) {
+                format!(
+                    "last refresh {:>4}ms ago (#{})",
+                    elapsed.as_millis(),
+                    app.refresh_count
+                )
+            } else {
+                String::new()
+            }
+        }
         None => "waiting for first refresh...".to_string(),
     };
 
