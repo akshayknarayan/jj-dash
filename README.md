@@ -37,5 +37,5 @@ cargo run --release -- [path]
 ## How it works
 
 - `jj log`/`jj status` are run with `--color=always` and their ANSI output is parsed straight into ratatui `Text` (via `ansi-to-tui`), so jj's own graph and coloring render as-is.
-- A recursive filesystem watch (`notify` + `notify-debouncer-mini`) on the repo root triggers a refresh on any change, debounced 300ms. `target/` is skipped to avoid unneeded refreshes.
+- A recursive filesystem watch (`notify` + `notify-debouncer-mini`) on the repo root triggers a refresh on any change, debounced 300ms. Top-level entries excluded by `.gitignore` are never watched, both to avoid unneeded refreshes and because those are exactly the directories (build output, `node_modules`, caches, ...) most likely to be huge or permission-restricted.
 - jj itself takes out lock files under `.jj/` on every invocation, including the dashboard's own `jj log`/`jj status` calls — left unchecked, that's a self-triggering refresh loop. `.lock` file events are filtered out, and refreshes are additionally throttled to at most once per 500ms as a backstop.
